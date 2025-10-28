@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MMM...DELI — Restaurante</title>
+  <style>
+    /*PALETA Y BASE*/
+    :root{
+      --terracota:#D86A3E; --terracota-dark:#bf5a33; --sage:#7A9A84; --cream:#F6E9D2;
+      --rose:#D8A7A7; --bg:#fffaf6; --muted:#707070; --card-shadow:0 6px 18px rgba(27,27,27,0.08);
+      --radius:14px; --glass:rgba(255,255,255,0.85);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg,var(--cream),#fff); color:#222;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding-bottom:120px;
+    }
+    a{color:inherit;text-decoration:none}
+    button{font-family:inherit}
+
+    /*HEADER*/
+    header{
+      position:sticky; top:0; z-index:1200; backdrop-filter: blur(6px);
+      background: linear-gradient(90deg, rgba(246,233,210,0.95), rgba(255,255,255,0.6));
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+      background: linear-gradient(135deg,var(--terracota),var(--rose));
+      color:white;font-weight:800;font-size:16px;box-shadow:var(--card-shadow);
+    }
+    .brand h1{margin:0;font-size:18px;letter-spacing:0.6px}
+    .brand .sub{font-size:13px;color:var(--muted)}
+    .header-actions{display:flex;align-items:center;gap:12px}
+
+    .chip{
+      background:#fff;padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);
+      display:inline-flex;align-items:center;gap:8px;box-shadow:var(--card-shadow);font-size:14px;
+    }
+    .timer{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--sage)}
+
+    .btn{border:0;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+    .btn-primary{background:var(--terracota);color:white;box-shadow:0 8px 24px rgba(216,106,62,0.16)}
+    .btn-outline{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+
+    /*HERO / PROMO*/
+    .hero{max-width:1200px;margin:20px auto;padding:18px;border-radius:16px;
+      background: linear-gradient(90deg, rgba(232,197,173,0.12), rgba(219,207,206,0.04));
+      display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:center}
+    .hero-left{padding:18px}
+    .hero h2{margin:6px 0 6px;font-size:28px}
+    .hero p{margin:0;color:var(--muted)}
+    .hero-right{background:var(--glass); padding:16px;border-radius:12px;box-shadow:var(--card-shadow)}
+
+    /*CAROUSEL*/
+    .carousel{position:relative;overflow:hidden;border-radius:12px}
+.slides{display:flex;transition:transform .6s ease}
+.slide{min-width:100%;padding:18px;display:flex;align-items:center;justify-content:center}
+.promo-card{background:#fff;padding:18px;border-radius:12px;box-shadow:var(--card-shadow);text-align:center}
+
+    /*INICIO:ESTILOS*/
+    .promo-card .img-wrapper{
+      position: relative;
+      width: 100%;
+      padding-bottom: 75%;
+      margin-bottom: 10px;
+      border-radius: 50px;
+      overflow: hidden;
+      background: #f2f2f2;
+    }
+    .promo-card img{
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+
+    /*CONTAINER & MENU */
+    .container{max-width:1200px;margin:18px auto;padding:70 20px}
+    .filters{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+    .filter-btn{background:white;padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);cursor:pointer}
+    .filter-btn.active{background:var(--terracota);color:#fff;border-color:var(--terracota)}
+    .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+    .card{background:white;border-radius:12px;padding:14px;box-shadow:var(--card-shadow);
+      display:flex;flex-direction:column;gap:10px;min-height:150px}
+    .card img{width:100%;height:160px;object-fit:cover;border-radius:8px;background:#f2f2f2}
+    .card h4{margin:0;font-size:16px}
+    .meta{color:var(--muted);font-size:13px}
+    .price{font-weight:900;color:var(--terracota)}
+
+    .card .actions{margin-top:auto;display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .small{font-size:13px;padding:8px 8px;border-radius:8px}
+
+    /*CART DRAWER*/
+    .cart-btn{position:fixed;right:18px;bottom:18px;z-index:1500;background:linear-gradient(135deg,var(--terracota),var(--terracota-dark));
+      color:white;padding:12px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(216,106,62,0.18);display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer}
+    .drawer{position:fixed;right:0;top:0;height:100vh;width:420px;background:linear-gradient(180deg,var(--cream),#fff);
+      box-shadow:-10px 0 40px rgba(0,0,0,0.08);transform:translateX(110%);transition:transform .36s ease;z-index:1600;padding:18px;overflow:auto}
+    .drawer.open{transform:translateX(0)}
+    .drawer h3{margin-top:0}
+    .cart-item{display:flex;gap:12px;padding:8px 6px;border-radius:8px;align-items:center}
+    .cart-item img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+    .cart-footer{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--cream));padding-top:12px;margin-top:12px}
+
+    /* big visible notice for WA number (UI-only reminder) */
+    .wa-notice{
+      padding:12px;border-radius:10px;background:#fff7f0;border:2px dashed var(--terracota);
+      text-align:center;font-weight:900;color:var(--terracota-dark);font-size:16px;margin-bottom:12px;
+    }
+
+    /*FOOTER / CONTACTS*/
+    footer.site-footer{
+      background:linear-gradient(180deg,#fff,#f8f2ec);border-top:1px solid rgba(0,0,0,0.04);
+      padding:18px 20px;margin-top:28px;color:var(--muted);
+    }
+    .footer-grid{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .footer-col{min-width:220px}
+    .footer h4{margin:0 0 8px 0}
+    .socials{display:flex;gap:8px;margin-top:8px}
+
+    /*MODAL*/
+    .modal-back{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.35);display:none;align-items:center;justify-content:center;z-index:1700}
+    .modal-back.show{display:flex}
+    .modal{background:white;padding:18px;border-radius:12px;max-width:720px;width:96%;box-shadow:var(--card-shadow)}
+    .field{display:flex;flex-direction:column;margin-bottom:10px}
+    .field label{font-weight:700;margin-bottom:6px}
+    input[type="text"], input[type="tel"], textarea, select{
+      padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);font-size:14px
+    }
+
+   /*RESPONSIVE*/
+@media (max-width:980px){
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-left {
+    width: 80%;
+    text-align: center;
+    padding: 10px 20px;
+  }
+
+  .hero-right {
+    width: 100%;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .carousel {
+    width: 100%; 
+    max-width: 100%;
+    background: transparent !important;
+    margin: 0 auto;
+  }
+
+  .slides {
+    padding: 0 !important;
+  }
+
+  .promo-card {
+    width: 100%;
+    max-width: 420px; 
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 auto;
+  }
+
+  .promo-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  /*MENU & FOOTER*/
+  .menu-grid { grid-template-columns: repeat(2,1fr); }
+  .drawer { width: 92%; }
+  .footer-grid { flex-direction: column; align-items: flex-start; }
+}
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+  <div class="logo-img-wrapper"> 
+  <img src="https://i.ibb.co/ZzMQNq3z/MMM-DELI.png" alt="Logo de MMM...DELI" width="80" height="80" class="logo-image" />
+</div>
+  <div>
+    <h1>MMM...DELI</h1>
+    <div class="sub">Comida con alma • Artesanal</div>
+  </div>
+</div>
+
+    <div class="header-actions">
+      <div class="chip timer">
+        🚚 Entrega: <strong id="timerDisplay">—</strong>
+      </div>
+      <button class="btn btn-primary" id="openCartBtn">Pedido (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+<!--COMBOS-->
+
+  <section class="hero container" aria-label="introduccion">
+    <div class="hero-left">
+      <h2>Bienvenido a MMM...DELI</h2>
+      <p>Sabores caseros, ingredientes frescos y una experiencia deliciosa. Explora nuestro menú y haz tu pedido rápido.</p>
+      <div class="cta" style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="scrollToMenu()">Ver Menú</button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="carousel" id="carousel">
+        <div class="slides" id="slides">
+
+          <div class="slide">
+            <div class="promo-card">
+              <div class="img-wrapper">
+              <img src="https://media.istockphoto.com/id/108226562/photo/gourmet-mini-burgers-with-blue-cheese.jpg?s=1024x1024&w=is&k=20&c=pi3datuGAM-7U3ytMrfsM_-HkJvJC-MWotT6U8Cb7Lo=" alt="2x1 Mini Burguitos" loading="lazy" />
+            </div>
+             <div style="font-size:20px; margin-bottom: 12px">🔥 <strong>OFERTA 2x1 MINI BURGUITOS</strong></div>
+                  <button class="btn btn-primary" onclick="quickAdd('e3')">Comprar 2x1</button>
+                </div>
+                  </div>
+
+<div class="slide">
+  <div class="promo-card">
+    <div class="img-wrapper">
+    <img src="https://images.unsplash.com/photo-1714076264003-2a430d430cdb?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=847" />
+    </div>
+      <div style="font-size:28px; margin-bottom: 12px">✨ <strong>COMBO ESTRELLA “MMM...”</strong></div>
+        <button class="btn btn-primary" onclick="addCombo()">Añadir por Q 75.00</button>
+          </div>
+            </div>
+
+<div class="slide">
+  <div class="promo-card">
+    <div class="img-wrapper">
+    <img src="https://media.istockphoto.com/id/472903406/photo/dietary-salad-with-romano-onions-pistachios-and-avocado.jpg?s=1024x1024&w=is&k=20&c=pUJa0nivxwgYPBfO95sA6ZxXUzCNpCDFo8QCz2quWYE=" alt="Ensalada y Limonada" loading="lazy" />
+    </div>
+      <div style="font-size:32px">🌿 <strong>PROMO VERDE</strong></div>
+      <button class="btn btn-primary" onclick="addPromoToCart('promoVerde')">Añadir por Q 25.00</button>
+        </div>
+          </div>
+            </div>
+              <div class="dots" id="dots"></div>
+                </div>
+                  </div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <main class="container" id="menu">
+    <h2 style="text-align:center;margin-bottom:6px">Nuestro Menú</h2>
+    <p style="text-align:center;color:var(--muted);margin-top:0">Platos preparados con amor y nuestros mejores ingredientes</p>
+
+    <div class="filters" role="tablist" aria-label="categorias" style="justify-content:center">
+      <button class="filter-btn active" data-cat="all">Todas</button>
+      <button class="filter-btn" data-cat="entradas">Entradas</button>
+      <button class="filter-btn" data-cat="platos">Platos Fuertes</button>
+      <button class="filter-btn" data-cat="ensaladas">Ensaladas</button>
+      <button class="filter-btn" data-cat="bebidas">Bebidas</button>
+      <button class="filter-btn" data-cat="postres">Postres</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid" style="margin-top:20px"></div>
+  </main>
+
+  <!-- FLOATING CART BUTTON -->
+  <div class="cart-btn" id="cartFloating" title="Abrir carrito">🧾 <span id="cartTotalLabel">Q 0.00</span> • Pedido</div>
+
+  <!-- CART DRAWER -->
+  <aside class="drawer" id="cartDrawer" aria-hidden="true">
+    <h3>Tu Pedido</h3>
+    <div id="cartItemsList"></div>
+
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 6px">
+        <div><strong>Total</strong></div>
+        <div style="font-weight:800;color:var(--terracota)">Q <span id="cartTotal">0.00</span></div>
+      </div>
+
+
+      <!-- NOTE: se eliminó el input de número en la UI: el número se define en la constante BUSINESS_PHONE -->
+      <div style="padding:10px;display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="closeCart()">Seguir comprando</button>
+        <button class="btn btn-primary" onclick="openOrderModal()">Realizar pedido</button>
+      </div>
+    </div>
+  </aside>
+
+  <!--ORDER MODAL-->
+  <div class="modal-back" id="modalBack">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Formulario de Pedido</h3>
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div class="field" style="flex:1">
+            <label>Nombre</label>
+            <input id="custName" type="text" required placeholder="Tu nombre" />
+          </div>
+          <div class="field" style="flex:1">
+            <label>Teléfono</label>
+            <input id="custPhone" type="tel" required placeholder="Tu teléfono" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Dirección de entrega</label>
+          <textarea id="custAddress" rows="2" placeholder="Dirección, referencia..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label>Observaciones</label>
+          <input id="orderNote" type="text" placeholder="Sin picante, extra queso..." />
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar y enviar por WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!--FOOTER / CONTACTOS-->
+  <footer class="site-footer" aria-label="contacto">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <div id="footerPhone">Tel: —</div>
+        <div>Dirección: San Pedro Sacatepequez San Marcos</div>
+        <div>Horario: Lun-Dom 10:00 - 19:00</div>
+        <div class="socials">
+          <a href="#" aria-label="facebook">Facebook</a> • <a href="#" aria-label="instagram">Instagram</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Información</h4>
+        <div>Pedidos por WhatsApp — entrega a domicilio</div>
+        <div>Preguntas: mmm.deli.pr@gmail.com</div>
+      </div>
+      <div class="footer-col">
+        <h4>Dirección rápida</h4>
+        <div><a href="#menu">Ver Menú</a></div>
+        <div><a href="#menu">Promociones</a></div>
+        <div><a href="#menu">Contacto</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    
+
+    const BUSINESS_PHONE = '50236828384'; // <<--- REEMPLAZAR AQUI NUMERO CELULAR
+
+    /*IMÁGENES BASE / FALLBACK*/
+    const DEFAULT_IMG = 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=60';
+    function safeImgUrl(url){
+      return url || DEFAULT_IMG;
+    }
+
+    /*MENÚ*/
+    const menuItems = [
+    
+      { id:'e1', cat:'entradas', name:'Delicias Crujientes', desc:'Palitos de mozzarella empanizados con salsa artesanal de tomate.', price:22,
+        img: safeImgUrl('https://media.istockphoto.com/id/155386791/photo/mozzarella-sticks.jpg?s=1024x1024&w=is&k=20&c=0ZBtua7w-t023DzrZMsMfVjKV1OFzdemRkF-iZQhWAw=') },
+      { id:'e2', cat:'entradas', name:'Nachos MMM...', desc:'Totopos dorados con queso fundido, guacamolito fresco, frijoles y pico de gallo.', price:28,
+        img: safeImgUrl('https://images.unsplash.com/photo-1589656613566-eab25964fb6b?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=464') },
+      { id:'e3', cat:'entradas', name:'Mini Burguitos', desc:'Tres mini hamburguesas: clásica, BBQ y mexicana.', price:33,
+        img: safeImgUrl('https://media.istockphoto.com/id/108226562/photo/gourmet-mini-burgers-with-blue-cheese.jpg?s=1024x1024&w=is&k=20&c=pi3datuGAM-7U3ytMrfsM_-HkJvJC-MWotT6U8Cb7Lo=') },
+      { id:'e4', cat:'entradas', name:'Rollitos Primavera Deli', desc:'Crujientes rollos de vegetales con dip agridulce.', price:18,
+        img: safeImgUrl('https://images.unsplash.com/photo-1697859942426-2b6974cb6197?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=387') },
+
+      { id:'p1', cat:'platos', name:'La Deli Burger', desc:'Carne 100% res, queso cheddar y cebolla caramelizada.', price:48,
+        img: safeImgUrl('https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=60') },
+      { id:'p2', cat:'platos', name:'Wrap Mediterráneo', desc:'Pollo marinado con hummus, lechuga y tomate seco.', price:42,
+        img: safeImgUrl('https://media.istockphoto.com/id/2240797568/photo/grilled-chicken-on-hummus-with-fresh-greens.jpg?s=1024x1024&w=is&k=20&c=BZ9XcVHmTTmUXF_tiIzNWoUjOVauTBxYLv9rwTQnhXI=') },
+      { id:'p3', cat:'platos', name:'Pasta MMM… Alfredo', desc:'Fettuccine cremoso con pollo a la parrilla y toque de ajo.', price:38,
+        img: safeImgUrl('https://media.istockphoto.com/id/506913599/photo/homemade-fettucini-aflredo-pasta.jpg?s=1024x1024&w=is&k=20&c=t0sJ82dsQIEIrEZR3g1B2r6j-IZlUc-XPWzEQzV5wls=') },
+      { id:'p4', cat:'platos', name:'Tacos Deli Style', desc:'Tres tacos suaves con carne asada y salsa verde.', price:36,
+        img: safeImgUrl('https://media.istockphoto.com/id/1391449894/photo/homemade-mexican-steak-steet-tacos.jpg?s=1024x1024&w=is&k=20&c=MxesakgaZv9ed1bukvQIO3KA_6LriHpQKF2ilkWOPW8=') },
+      { id:'p5', cat:'platos', name:'Filete Grillado', desc:'Filete de res con papas rústicas y ensalada fresca.', price:95,
+        img: safeImgUrl('https://images.unsplash.com/photo-1567778744680-eb44ae7aa09b?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=870') },
+
+      { id:'s1', cat:'ensaladas', name:'Green Dream', desc:'Mix de lechugas, aguacate, pepino y aderezo miel-mostaza.', price:30,
+        img: safeImgUrl('https://media.istockphoto.com/id/472903406/photo/dietary-salad-with-romano-onions-pistachios-and-avocado.jpg?s=1024x1024&w=is&k=20&c=pUJa0nivxwgYPBfO95sA6ZxXUzCNpCDFo8QCz2quWYE=') },
+      { id:'s2', cat:'ensaladas', name:'César Deli', desc:'Pollo a la plancha, crutones y parmesano.', price:34,
+        img: safeImgUrl('https://media.istockphoto.com/id/1427256303/photo/delicious-caesar-salad-with-croutons-grilled-chicken-breast-tomatoes-grated-parmesan-cheese.jpg?s=1024x1024&w=is&k=20&c=uuH0XdL0RMsP2pYT5wvnnQy6x18ZQFmSi0ZDDlPymbw=') },
+      { id:'s3', cat:'ensaladas', name:'Tropical Fresh', desc:'Frutas de temporada, queso fresco y menta.', price:28,
+        img: safeImgUrl('https://images.unsplash.com/photo-1723477375947-82f94b7e6b9c?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1470') },
+
+      { id:'b1', cat:'bebidas', name:'Limonada con twist de menta', desc:'Refrescante y casera.', price:12,
+        img: safeImgUrl('https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1000&q=60') },
+      { id:'b2', cat:'bebidas', name:'Refresco natural', desc:'Jamaica / tamarindo / maracuyá', price:10,
+        img: safeImgUrl('https://images.unsplash.com/photo-1708455398647-9f79425512fa?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1480') },
+      { id:'b3', cat:'bebidas', name:'Smoothie Deli', desc:'Fresa, banano y yogur.', price:18,
+        img: safeImgUrl('https://images.unsplash.com/photo-1567691334394-c0d00a7716db?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=860') },
+      { id:'b4', cat:'bebidas', name:'Café frío artesanal', desc:'Preparado con cariño.', price:14,
+        img: safeImgUrl('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=60') },
+      { id:'b5', cat:'bebidas', name:'Mojito sin alcohol', desc:'Clásico y refrescante.', price:16,
+        img: safeImgUrl('https://plus.unsplash.com/premium_photo-1687564259994-e43f115eca78?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=388') },
+
+      { id:'d1', cat:'postres', name:'Brownie caliente con helado', desc:'Irresistible.', price:22,
+        img: safeImgUrl('https://media.istockphoto.com/id/454351229/photo/chocolate-brownie-cake.jpg?s=1024x1024&w=is&k=20&c=Mpo13ObJAn9EwxbS-a4uf0SFqGYy3T43XQ3GtxUVBHY=') },
+      { id:'d2', cat:'postres', name:'Cheesecake de frutos rojos', desc:'Suave y cremoso.', price:24,
+        img: safeImgUrl('https://media.istockphoto.com/id/2152360017/photo/strawberry-cheesecake.jpg?s=1024x1024&w=is&k=20&c=TJrdcHCJC715UEodUjwHbjVDCAeYfWj0fwz2VIxrYN0=') },
+      { id:'d3', cat:'postres', name:'Tiramisú casero', desc:'Clásico italiano.', price:26,
+        img: safeImgUrl('https://plus.unsplash.com/premium_photo-1695028378225-97fbe39df62a?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1470') },
+      { id:'d4', cat:'postres', name:'Mini Deli Donuts', desc:'Bañadas en chocolate, azúcar y caramelo salado.', price:16,
+        img: safeImgUrl('https://images.unsplash.com/photo-1709199905232-782e4879c5de?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTZ8fERPTkFTJTIwUEVRVUUlQzMlOTFBU3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500') },
+
+      { id:'combo1', cat:'platos', name:'Combo Estrella MMM', desc:'1 Plato + 1 Bebida + 1 Mini Postre — Q75.00', price:75,
+        img: safeImgUrl('https://images.unsplash.com/photo-1714076264003-2a430d430cdb?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=847') }
+    ];
+
+    /*ESTADO*/
+    let cart = [];
+    const formatQ = v => Number(v).toFixed(2);
+
+    /*RENDER MENÚ*/
+    const menuGrid = document.getElementById('menuGrid');
+    function createCard(it){
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${it.img}" alt="${it.name}" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_IMG}';" />
+        <h4>${it.name}</h4>
+        <div class="meta">${it.desc}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px" class="actions">
+          <div><div class="price">Q ${formatQ(it.price)}</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn small btn-outline" onclick="quickAdd('${it.id}')">+1</button>
+            <button class="btn small btn-primary" onclick="openAddModal('${it.id}')">Agregar</button>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderMenu(items){
+      menuGrid.innerHTML = '';
+      items.forEach(it => menuGrid.appendChild(createCard(it)));
+    }
+    renderMenu(menuItems);
+
+    /*FILTROS*/
+    document.querySelectorAll('.filter-btn').forEach(b=>{
+      b.addEventListener('click', ()=> {
+        document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        const cat = b.dataset.cat;
+        if(cat === 'all') renderMenu(menuItems);
+        else renderMenu(menuItems.filter(m=>m.cat===cat));
+      });
+    });
+
+    /*CARRITO UI*/
+    const cartCount = document.getElementById('cartCount');
+    const cartTotalLabel = document.getElementById('cartTotalLabel');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartItemsList = document.getElementById('cartItemsList');
+
+    function updateCartUI(){
+      const count = cart.reduce((s,i)=>s+i.qty,0);
+      const total = cart.reduce((s,i)=>s+i.qty*i.price,0);
+      cartCount.textContent = count;
+      cartTotalLabel.textContent = `Q ${formatQ(total)}`;
+      cartTotalEl.textContent = formatQ(total);
+
+      cartItemsList.innerHTML = '';
+      if(cart.length === 0){
+        cartItemsList.innerHTML = '<p style="color:var(--muted)">Tu carrito está vacío.</p>';
+        return;
+      }
+      cart.forEach(item=>{
+        const el = document.createElement('div');
+        el.className = 'cart-item';
+        el.innerHTML = `
+          <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src='${DEFAULT_IMG}';" />
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${item.name}</strong>
+              <div class="price">Q ${formatQ(item.price * item.qty)}</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+              <button class="btn small btn-outline" onclick="changeQty('${item.id}',-1)">-</button>
+              <div style="min-width:28px;text-align:center">${item.qty}</div>
+              <button class="btn small btn-outline" onclick="changeQty('${item.id}',1)">+</button>
+              <button class="btn small" style="margin-left:auto" onclick="removeItem('${item.id}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+        cartItemsList.appendChild(el);
+      });
+    }
+
+    function quickAdd(id){
+      const it = menuItems.find(m=>m.id===id);
+      if(!it) return;
+      const existing = cart.find(c=>c.id===id);
+      if(existing) existing.qty++;
+      else cart.push({...it, qty:1});
+      updateCartUI();
+      openCart();
+    }
+
+    function openAddModal(id){
+      quickAdd(id);
+      openCart();
+    }
+
+    function changeQty(id, delta){
+      const idx = cart.findIndex(c=>c.id===id);
+      if(idx===-1) return;
+      cart[idx].qty += delta;
+      if(cart[idx].qty <= 0) cart.splice(idx,1);
+      updateCartUI();
+    }
+
+    function removeItem(id){
+      cart = cart.filter(c=>c.id!==id);
+      updateCartUI();
+    }
+
+    /*DRAWER CONTROLS*/
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartFloating = document.getElementById('cartFloating');
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    cartFloating.addEventListener('click', openCart);
+
+    function openCart(){
+      cartDrawer.classList.add('open');
+      cartDrawer.setAttribute('aria-hidden','false');
+      updateCartUI();
+    }
+    function closeCart(){
+      cartDrawer.classList.remove('open');
+      cartDrawer.setAttribute('aria-hidden','true');
+    }
+
+    /*PROMO CARRUSEL*/
+    const slides = document.getElementById('slides');
+    const dots = document.getElementById('dots');
+    const slideCount = slides.children.length;
+    let slideIndex = 0;
+    function buildDots(){
+      dots.innerHTML = '';
+      for(let i=0;i<slideCount;i++){
+        const d = document.createElement('div'); d.className='dot'; d.onclick = ()=>goSlide(i);
+        dots.appendChild(d);
+      }
+    }
+    buildDots();
+    function goSlide(i){
+  slideIndex = i;
+  slides.style.transform = `translateX(-${i*100}%)`;
+  Array.from(dots.children).forEach((d,idx)=>d.classList.toggle('active', idx===i));
+  }
+  goSlide(0);
+  let slideTimer = setInterval(()=>{ goSlide((slideIndex+1)%slideCount); }, 4200);
+
+    function applyPromo(text){
+      alert('Promoción aplicada: ' + text);
+      cart.push({ id: 'promo-' + Date.now(), cat:'promo', name: text, desc:'Promoción', price:0, img:DEFAULT_IMG, qty:1});
+      updateCartUI();
+      openCart();
+    }
+
+    function addPromoToCart(promoId){
+    if(promoId === 'promoVerde'){
+    const promoItem = {
+    id: 'promoVerde-' + Date.now(), 
+    cat: 'promo',
+    name: '🌿 PROMO VERDE (Ensalada + Limonada)',
+    desc: 'Ensalada Green Dream + Limonada con twist de menta',
+    price: 25, 
+    img: menuItems.find(m=>m.id==='s1')?.img || DEFAULT_IMG,
+    qty: 1
+    };
+    cart.push(promoItem);
+    }
+    updateCartUI();
+    openCart();
+    }
+
+    function addCombo(){
+      cart.push({ id: 'combo-mmm', cat:'combo', name:'Combo Estrella MMM', desc:'1 Plato + 1 bebida + 1 mini postre', price:75, img:menuItems.find(m=>m.id==='combo1')?.img || DEFAULT_IMG, qty:1});
+      updateCartUI();
+      openCart();
+    }
+
+    /*TIMER*/
+    const timerDisplay = document.getElementById('timerDisplay');
+    let deliveryTimer = null;
+    let remaining = 0;
+    function formatTime(sec){
+      const m = Math.floor(sec/60);
+      const s = sec%60;
+      return `${m}:${s.toString().padStart(2,'0')}`;
+    }
+    function startDeliveryTimer(minutes=25){
+      if(deliveryTimer) clearInterval(deliveryTimer);
+      remaining = minutes * 60;
+      timerDisplay.textContent = formatTime(remaining);
+      deliveryTimer = setInterval(()=>{
+        remaining--;
+        if(remaining <= 0){
+          timerDisplay.textContent = '0:00';
+          clearInterval(deliveryTimer);
+          deliveryTimer = null;
+          return;
+        }
+        timerDisplay.textContent = formatTime(remaining);
+      }, 1000);
+    }
+    timerDisplay.textContent = '—';
+
+    /*ORDER MODAL & WHATSAPP*/
+    const modalBack = document.getElementById('modalBack');
+
+    function openOrderModal(){
+      if(cart.length === 0){ alert('Tu carrito está vacío. Agrega algo al pedido.'); return; }
+      modalBack.classList.add('show');
+    }
+    function closeOrderModal(){ modalBack.classList.remove('show'); }
+
+    function submitOrder(e){
+      e.preventDefault();
+
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const note = document.getElementById('orderNote').value.trim();
+
+      if(!BUSINESS_PHONE || BUSINESS_PHONE === 'AQUI_PON_EL_NUMERO'){
+        alert('Error: el número de WhatsApp del restaurante no está configurado en el código. Busca la constante BUSINESS_PHONE y pégalo ahí (ej: 50255512345).'); //EN CASO DE ERROR CON NUMERO CELULAR
+        closeOrderModal();
+        openCart();
+        return;
+      }
+
+      
+      const itemsSummary = cart.map(ci => `${ci.name} x${ci.qty} (Q ${formatQ(ci.price * ci.qty)})`).join('\n');
+      const total = cart.reduce((s,i)=>s+i.qty*i.price,0);
+
+      
+      startDeliveryTimer(25);
+
+      let msg = `Hola MMM...DELI \nQuisiera hacer este pedido:\n\n${itemsSummary}\n\nTotal: Q ${formatQ(total)}\n\nNombre: ${name}\nTel: ${phone}\nDirección: ${address}\nNota: ${note}\n\nEstimado tiempo: 25 minutos (aprox.)\nGracias!`;
+      const encoded = encodeURIComponent(msg);
+      const cleanPhone = BUSINESS_PHONE.replace(/[^0-9]/g,'');
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encoded}`;
+      window.open(waUrl, '_blank');
+
+      document.getElementById('footerPhone').textContent = `Tel: ${BUSINESS_PHONE}`;
+
+      cart = [];
+      updateCartUI();
+      closeOrderModal();
+      closeCart();
+      alert('Pedido enviado por WhatsApp. El temporizador de entrega ha iniciado (25 min).');
+    }
+
+    /*INIT Y LOS HELPERS*/
+    function scrollToMenu(){ document.getElementById('menu').scrollIntoView({behavior:'smooth'}); }
+    updateCartUI();
+
+    if(BUSINESS_PHONE && BUSINESS_PHONE !== 'AQUI_PON_EL_NUMERO'){
+      document.getElementById('footerPhone').textContent = `Tel: ${BUSINESS_PHONE}`;// TAMBIEN CASO DE ERROR
+    }
+
+    window.addEventListener('keydown', e=>{
+      if(e.key === 'Escape'){ closeOrderModal(); closeCart(); }
+    });
+  </script>
+</body>
+</html>
